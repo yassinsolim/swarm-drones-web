@@ -1,0 +1,149 @@
+:root {
+  --ink: #e6ecf7;
+  --soft: #9aa8c0;
+  --panel: rgb(8 13 24 / 0.82);
+  --line: rgb(140 165 205 / 0.2);
+  --key: rgb(120 150 200 / 0.14);
+  --amber: #ffb055;
+  --red: #ff6b5e;
+  --gap: 14px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: #03050b; }
+body { color: var(--ink); font: 500 14px/1.35 'Sora Variable', system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: grab; }
+#view:active { cursor: grabbing; }
+#broken { position: fixed; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; font-size: 17px; background: #03050b; z-index: 9; }
+
+button, input { font: inherit; color: inherit; }
+button {
+  min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--key); cursor: pointer; white-space: nowrap; transition: background 0.15s, border-color 0.15s;
+}
+button:hover:not(:disabled) { background: rgb(130 165 220 / 0.28); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: 0.42; cursor: default; }
+button[aria-pressed='true'] { border-color: var(--amber); color: var(--amber); }
+button.primary { background: var(--amber); border-color: transparent; color: #1b1004; font-weight: 650; }
+button.primary:hover { background: #ffc680 !important; }
+button.danger { color: var(--red); border-color: rgb(255 107 94 / 0.45); }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+#status { position: fixed; top: calc(var(--gap) + env(safe-area-inset-top)); left: calc(var(--gap) + env(safe-area-inset-left)); pointer-events: none; }
+h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 10px; text-shadow: 0 1px 8px #000; }
+#telemetry { width: 214px; padding: 8px 12px; background: var(--panel); border-radius: 10px; }
+#telemetry div { display: flex; justify-content: space-between; padding: 3px 0; }
+#telemetry dt { color: var(--soft); }
+#telemetry dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+#tools { position: fixed; top: calc(var(--gap) + env(safe-area-inset-top)); right: calc(var(--gap) + env(safe-area-inset-right)); display: flex; gap: 8px; z-index: 3; }
+#tools button:not(.primary) { background: var(--panel); }
+#panel-toggle { display: none; }
+
+#panel {
+  position: fixed; right: calc(var(--gap) + env(safe-area-inset-right)); top: calc(66px + env(safe-area-inset-top)); width: 268px; padding: 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; background: var(--panel); border-radius: 12px; max-height: calc(100dvh - 200px); overflow: auto;
+}
+#panel label, #panel legend { color: var(--soft); }
+#panel form > label, #panel section > label { display: flex; justify-content: space-between; margin-bottom: 7px; }
+#panel output { color: var(--ink); font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; min-width: 0; }
+.row > #morph { flex: none; }
+#phrase { height: 38px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: rgb(0 0 0 / 0.35); text-transform: uppercase; font-weight: 600; user-select: text; -webkit-user-select: text; }
+#wind { width: 100%; height: 26px; margin-bottom: 8px; accent-color: var(--amber); cursor: pointer; }
+#gust { width: 100%; }
+#fleet { min-width: 0; border: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+#fleet legend { margin-bottom: 7px; padding: 0; }
+#fleet input { position: absolute; opacity: 0; pointer-events: none; }
+#fleet span { display: grid; place-content: center; height: 36px; background: var(--key); color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums; }
+#fleet label:first-of-type span { border-radius: 8px 0 0 8px; }
+#fleet label:last-of-type span { border-radius: 0 8px 8px 0; }
+#fleet input:checked + span { background: rgb(255 176 85 / 0.2); color: var(--amber); font-weight: 650; }
+#fleet input:focus-visible + span { outline: 2px solid var(--amber); }
+
+#dock { position: fixed; bottom: calc(var(--gap) + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 2 * var(--gap)); padding: 8px; background: var(--panel); border-radius: 14px; }
+#formations { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+#formations button { display: grid; justify-items: center; gap: 2px; padding: 5px 7px 7px; min-width: 92px; background: none; border-color: transparent; font-size: 13px; color: var(--soft); }
+#formations button:hover { background: var(--key); }
+#formations button[aria-pressed='true'] { background: rgb(255 176 85 / 0.13); color: var(--amber); }
+#formations canvas { width: 78px; height: 46px; display: block; }
+#auto-label { display: flex; align-items: center; gap: 9px; padding-right: 10px; cursor: pointer; white-space: nowrap; }
+#auto { appearance: none; width: 36px; height: 20px; border-radius: 10px; background: rgb(140 165 205 / 0.3); position: relative; cursor: pointer; transition: background 0.15s; }
+#auto::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: translate 0.15s; }
+#auto:checked { background: var(--amber); }
+#auto:checked::after { translate: 16px; }
+
+#photo-bar { position: fixed; bottom: calc(var(--gap) + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; background: var(--panel); border-radius: 12px; max-width: calc(100vw - 2 * var(--gap)); }
+body[data-view='photo'] :is(.show-only, #tools), body[data-view='fpv'] .show-only { display: none !important; }
+
+#race { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 6px #000, 0 0 2px #000; }
+#race-top { position: absolute; top: calc(16px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); text-align: center; }
+#lap { font-size: 40px; font-weight: 650; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+#race-line { display: flex; gap: 18px; justify-content: center; margin-top: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#best { color: var(--soft); }
+#split { height: 30px; margin-top: 6px; font-size: 21px; font-weight: 650; font-variant-numeric: tabular-nums; }
+#split.faster { color: #6df09a; }
+#split.slower { color: var(--red); }
+#horizon { position: absolute; left: 50%; top: 50%; width: min(420px, 62vw); transform: translate(-50%, -50%); fill: none; stroke: #fff; stroke-width: 1; opacity: 0.6; overflow: visible; }
+#marker { position: absolute; left: 0; top: 0; color: var(--amber); font-weight: 600; font-variant-numeric: tabular-nums; display: grid; justify-items: center; width: 60px; margin: -30px 0 0 -30px; }
+#marker svg { width: 26px; fill: currentColor; }
+#speed, #altitude { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom)); font-size: 15px; font-variant-numeric: tabular-nums; }
+#speed { left: max(28px, 12vw); }
+#altitude { right: max(28px, 12vw); }
+#speed b, #altitude b { font-size: 46px; font-weight: 650; line-height: 1; letter-spacing: -0.03em; }
+#keys { position: absolute; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); color: var(--soft); text-align: center; max-width: 46vw; line-height: 1.9; }
+kbd { font: inherit; font-weight: 650; color: var(--ink); margin-left: 8px; }
+#sticks { display: none; }
+
+#toast { position: fixed; top: calc(70px + env(safe-area-inset-top)); left: 50%; transform: translate(-50%, -6px); padding: 9px 16px; background: var(--panel); border-radius: 9px; opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; max-width: 90vw; text-align: center; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+body[data-view='fpv'] #toast { top: auto; bottom: 110px; }
+
+@media (pointer: coarse) {
+  button { min-height: 44px; }
+  #keys { display: none; }
+  #sticks { display: block; }
+  #race button, .stick { pointer-events: auto; touch-action: none; }
+  .stick { position: absolute; bottom: calc(22px + env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.3); background: rgb(8 13 24 / 0.4); }
+  .stick[data-stick='left'] { left: calc(18px + env(safe-area-inset-left)); }
+  .stick[data-stick='right'] { right: calc(18px + env(safe-area-inset-right)); }
+  .stick i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: rgb(255 176 85 / 0.75); }
+  .stick span { position: absolute; bottom: 100%; width: 100%; padding-bottom: 6px; text-align: center; font-size: 13px; color: var(--soft); }
+  #touch-boost, #touch-reset { position: absolute; left: 50%; transform: translateX(-50%); background: var(--panel); }
+  #touch-boost { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  #touch-reset { bottom: calc(24px + env(safe-area-inset-bottom)); }
+  #speed, #altitude { bottom: calc(184px + env(safe-area-inset-bottom)); }
+  #speed { left: 24px; }
+  #altitude { right: 24px; }
+}
+
+@media (max-width: 900px), (max-height: 620px) {
+  #panel-toggle { display: block; }
+  #panel { display: none; }
+  #panel.open { display: grid; z-index: 4; }
+  #dock { gap: 8px; }
+}
+@media (max-width: 680px) {
+  :root { --gap: 10px; }
+  #tools { left: var(--gap); right: var(--gap); }
+  #tools button { flex: 1; padding: 0 4px; font-size: 13px; }
+  body[data-view='fpv'] #tools { left: auto; }
+  body[data-view='fpv'] #tools button { padding: 0 12px; }
+  #status { top: calc(64px + env(safe-area-inset-top)); }
+  h1 { display: none; }
+  #telemetry { width: 176px; padding: 6px 10px; font-size: 12.5px; }
+  #telemetry div { padding: 1px 0; }
+  #panel { top: 64px; max-height: calc(100dvh - 210px); }
+  #dock { flex-direction: column; left: var(--gap); right: var(--gap); transform: none; max-width: none; }
+  #formations { width: 100%; }
+  #formations button { min-width: 78px; flex: 1; padding-inline: 2px; }
+  #formations canvas { width: 64px; height: 38px; }
+  #race-top { top: 66px; }
+  #photo-bar { width: calc(100vw - 20px); flex-wrap: wrap; }
+  #photo-bar span { width: 100%; }
+  #photo-bar button { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A 512-drone light show you control: morph formations, write your own words in the sky, add wind and failures, or race an FPV drone through it.">
+  <meta name="theme-color" content="#05080f">
+  <title>Swarm Command</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body data-view="show">
+  <canvas id="view" tabindex="-1" aria-label="Drone light show over a bay at night"></canvas>
+  <p id="broken" hidden>This page needs WebGL 2. Try a current browser, or turn on hardware acceleration.</p>
+
+  <header id="status" class="show-only">
+    <h1>Swarm Command</h1>
+    <dl id="telemetry">
+      <div><dt>Active drones</dt><dd id="t-active">0 / 0</dd></div>
+      <div><dt>In position</dt><dd id="t-converged">0%</dd></div>
+      <div><dt>Closest pair</dt><dd id="t-separation">–</dd></div>
+      <div><dt>Mean thrust</dt><dd id="t-thrust">0%</dd></div>
+      <div><dt>Collisions</dt><dd id="t-collisions">0</dd></div>
+      <div><dt>Wind</dt><dd id="t-wind">0.0 m/s</dd></div>
+      <div><dt>Frame rate</dt><dd id="t-fps">–</dd></div>
+    </dl>
+  </header>
+
+  <nav id="tools" aria-label="View">
+    <button id="panel-toggle" class="show-only" aria-controls="panel" aria-expanded="false">Controls</button>
+    <button id="follow" class="show-only" aria-pressed="false" title="Follow one drone (C)">Follow</button>
+    <button id="photo" class="show-only" title="Photo mode (P)">Photo</button>
+    <button id="mute" aria-pressed="false" title="Mute (M)">Mute</button>
+    <button id="fpv" class="primary" aria-pressed="false" title="FPV race (F)">FPV race</button>
+  </nav>
+
+  <aside id="panel" class="show-only" aria-label="Swarm controls">
+    <form id="writer">
+      <label for="phrase">Write in the sky</label>
+      <div class="row">
+        <input id="phrase" maxlength="24" value="2027" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+        <button id="morph" class="primary">Morph</button>
+      </div>
+    </form>
+    <section>
+      <label for="wind">Wind <output id="wind-value" for="wind">0 m/s</output></label>
+      <input id="wind" type="range" min="0" max="15" step="0.5" value="0">
+      <button id="gust" title="Turbulent gust (G)">Turbulent gust</button>
+    </section>
+    <section>
+      <div class="row">
+        <button id="fail" class="danger" title="Fail 10% of the drones (X)">Fail 10%</button>
+        <button id="relaunch" title="Replace lost drones (R)" disabled>Relaunch</button>
+      </div>
+    </section>
+    <fieldset id="fleet">
+      <legend>Fleet</legend>
+      <label><input type="radio" name="fleet" value="128"><span>128</span></label>
+      <label><input type="radio" name="fleet" value="256"><span>256</span></label>
+      <label><input type="radio" name="fleet" value="512"><span>512</span></label>
+    </fieldset>
+  </aside>
+
+  <div id="dock" class="show-only">
+    <div id="formations" role="group" aria-label="Formations"></div>
+    <label id="auto-label" title="Next formation every 8 seconds (A)"><input id="auto" type="checkbox" role="switch" checked><span>Auto show</span></label>
+  </div>
+
+  <div id="photo-bar" hidden>
+    <span>Time is frozen. Drag to look around.</span>
+    <button id="save" class="primary">Save PNG</button>
+    <button id="photo-close">Close</button>
+  </div>
+
+  <div id="race" hidden>
+    <div id="race-top">
+      <div id="lap">0:00.00</div>
+      <div id="race-line"><span id="gate-count">Gate 1 of 12</span><span id="best">No best lap</span></div>
+      <div id="split" role="status"></div>
+    </div>
+    <svg id="horizon" viewBox="-100 -50 200 100" aria-hidden="true">
+      <path d="M-6 0H6M0-6V6" />
+      <g id="horizon-line"><path d="M-92 0H-34M34 0H92M-34 0v5M34 0v5" /></g>
+    </svg>
+    <div id="marker" aria-hidden="true"><svg viewBox="-12 -12 24 24"><path d="M-5-8 7 0-5 8Z" /></svg><span></span></div>
+    <div id="speed"><b id="kmh">0</b> km/h</div>
+    <div id="altitude"><b id="metres">0</b> m</div>
+    <p id="keys"><kbd>W A S D</kbd> tilt <kbd>Q E</kbd> turn <kbd>Space</kbd> climb <kbd>C</kbd> sink <kbd>Shift</kbd> boost <kbd>R</kbd> last gate <kbd>Click</kbd> mouse look</p>
+    <div id="sticks">
+      <div class="stick" data-stick="left"><i></i><span>Turn, climb</span></div>
+      <button id="touch-boost">Boost</button>
+      <button id="touch-reset">Reset</button>
+      <div class="stick" data-stick="right"><i></i><span>Tilt</span></div>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+</body>
+</html>
