@@ -41,7 +41,7 @@ const only = option('--only');
 const part = (name) => !only || name.includes(only);
 
 async function open(options = {}, script) {
-  const context = await browser.newContext({ viewport: smoke ? { width: 800, height: 450 } : { width: 1600, height: 900 }, ...options });
+  const context = await browser.newContext({ viewport: smoke ? { width: 960, height: 640 } : { width: 1600, height: 900 }, ...options });
   if (script) await context.addInitScript(script);
   const page = await context.newPage();
   page.setDefaultTimeout(smoke ? 120_000 : 30_000);
