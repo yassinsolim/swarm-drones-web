@@ -11,6 +11,10 @@ const LOOK = 10;
 const AHEAD = 0.9;
 const PUSH = 30;
 const SIDESTEP = 34;
+/** Deceleration to count on between two drones, m/s². */
+const STOPPING = 3;
+/** Acceleration for each m/s above the speed from which they can still stop. */
+const BRAKE = 8;
 const MOST = 20;
 
 export interface Neighbourhood {
@@ -130,6 +134,11 @@ function push(accel: Float32Array, a: number, b: number, moveA: number, moveB: n
         x += mx * s; y += my * s; z += mz * s;
       }
     }
+  }
+  // Never close in faster than both can still brake.
+  if (closing > 0 && d > 1e-4) {
+    const over = closing / d - Math.sqrt(2 * STOPPING * Math.max(d - CONTACT * 1.15, 0));
+    if (over > 0) { const s = (BRAKE * over) / d; x += rx * s; y += ry * s; z += rz * s; }
   }
   if (moveA) { accel[a] += x; accel[a + 1] += y; accel[a + 2] += z; }
   if (moveB) { accel[b] -= x; accel[b + 1] -= y; accel[b + 2] -= z; }

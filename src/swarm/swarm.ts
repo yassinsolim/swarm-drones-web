@@ -19,6 +19,10 @@ const CRUISE_SPEED = 19;
 const CRUISE_ACCEL = 10;
 /** How long old motion carries on into a new path. */
 const CARRY = 0.45;
+/** After a failure the others redraw more slowly, because wrecks fall between them. */
+const CAUTION = 2;
+/** The same for a new figure while the last one is still forming: the fleet has moved on since the plan was made. */
+const REPLAN = 1.4;
 const SPIN_UP = 3;
 /** Time the airframe needs to tilt; the path asks for acceleration this much early. */
 const TILT_LAG = 0.16;
@@ -32,7 +36,7 @@ export interface Pilot { p: Vec; v: Vec }
 /** Builds a formation for any number of drones, so that survivors can redraw the whole figure. */
 export type Design = (n: number) => Formation;
 
-interface Plan { formation: Formation; drones: number[]; goals: Float32Array; angles: number[]; work: Generator<void, Int32Array> }
+interface Plan { formation: Formation; drones: number[]; goals: Float32Array; angles: number[]; work: Generator<void, Int32Array>; pace: number }
 
 export class Swarm {
   readonly n: number;
@@ -119,7 +123,7 @@ export class Swarm {
   }
 
   /** Starts a morph. The assignment is solved over the next frames by `think`. */
-  morph(design: Design, keepAngles = false): void {
+  morph(design: Design, keepAngles = false, pace = 1): void {
     this.design = design;
     const drones: number[] = [];
     for (let i = 0; i < this.n; i++) if (this.state[i] === PARKED || this.state[i] === FLYING) drones.push(i);
@@ -134,7 +138,7 @@ export class Swarm {
     const from = new Float32Array(drones.length * 3);
     // Plan from where each drone can stop, not from where it is.
     drones.forEach((i, k) => { for (let c = 0; c < 3; c++) from[k * 3 + c] = this.pos[i * 3 + c] + this.vel[i * 3 + c] * CARRY; });
-    this.plan = { formation, drones, goals, angles, work: assignment(from, goals) };
+    this.plan = { formation, drones, goals, angles, work: assignment(from, goals), pace };
   }
 
   /** Works on a pending assignment for at most `budget` milliseconds. */
@@ -148,7 +152,7 @@ export class Swarm {
     } while (performance.now() < end);
   }
 
-  private begin({ formation, drones, goals, angles }: Plan, target: Int32Array): void {
+  private begin({ formation, drones, goals, angles, pace }: Plan, target: Int32Array): void {
     this.plan = null;
     this.formation = formation;
     this.angles = angles;
@@ -162,9 +166,10 @@ export class Swarm {
       for (let c = 0; c < 3; c++) { this.from[o + c] = this.pos[o + c]; this.carry[o + c] = this.vel[o + c]; }
       far = Math.max(far, Math.hypot(goals[t] - this.pos[o], goals[t + 1] - this.pos[o + 1], goals[t + 2] - this.pos[o + 2]));
     });
+    const slow = Math.max(pace, this.morphTime < this.morphLength ? REPLAN : 1);
     this.morphTime = 0;
     // Everyone flies for the same time; the factors are the peak speed and acceleration of the blend below.
-    this.morphLength = Math.max(1.6, (1.875 * far) / CRUISE_SPEED, Math.sqrt((5.774 * far) / CRUISE_ACCEL));
+    this.morphLength = slow * Math.max(1.6, (1.875 * far) / CRUISE_SPEED, Math.sqrt((5.774 * far) / CRUISE_ACCEL));
   }
 
   /** Cuts the motors of a share of the flying drones and lets the others redraw the figure. */
@@ -181,7 +186,7 @@ export class Swarm {
       for (let c = 0; c < 3; c++) this.rate[i * 3 + c] = (this.random() - 0.5) * 16;
     }
     for (let k = 0; k < count; k++) this.eject(up[k]);
-    if (count && this.design) this.morph(this.design, true);
+    if (count && this.design) this.morph(this.design, true, CAUTION);
     return count;
   }
 

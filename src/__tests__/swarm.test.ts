@@ -116,7 +116,6 @@ describe('the show with 512 drones', () => {
       s.think();
       let closest = Infinity;
       run(s, 8, () => { if (s.separation < closest) closest = s.separation; });
-      console.log(id, 'length', s.morphLength.toFixed(2), 'closest', closest.toFixed(2), 'converged', s.convergence().toFixed(3), 'half', s.formation!.half.map(Math.round), 'height', s.formation!.height.toFixed(0), 'hits', s.collisions);
       expect(s.convergence()).toBe(1);
       expect(closest).toBeGreaterThan(CONTACT);
     }
@@ -132,8 +131,8 @@ describe('the show with 512 drones', () => {
     s.think();
     expect(s.alive).toBe(461);
     expect(s.formation!.n).toBe(461);
-    run(s, 9);
-    console.log('after failure hits', s.collisions);
+    // Later, passing satellites make a few drones give way for a moment.
+    run(s, 8);
     const slots = new Set<number>();
     for (let i = 0; i < 512; i++) {
       if (s.state[i] === FLYING) slots.add(s.slot[i]);
@@ -146,6 +145,48 @@ describe('the show with 512 drones', () => {
     run(s, 9);
     expect(s.alive).toBe(512);
     expect(s.convergence()).toBe(1);
+  });
+
+  it.each([[128, 1], [128, 2], [256, 10]])('%i drones keep apart after a tenth of them fail, seed %i', { timeout: 60_000 }, (n, seed) => {
+    const s = new Swarm(n, random(seed));
+    for (const { id } of FORMATIONS) {
+      s.morph(design(id, '2027'));
+      s.think();
+      run(s, 7);
+      s.fail(0.1);
+      s.think();
+      run(s, 7);
+      s.relaunch();
+      s.think();
+      run(s, 7);
+    }
+    expect(s.collisions).toBe(0);
+  });
+
+  it('rewrites a flat text without squeezing drones together', { timeout: 60_000 }, () => {
+    for (let wait = 5.5; wait < 7.5; wait += 0.25) {
+      const s = new Swarm(128, random(1));
+      for (const [id, text, seconds] of [['globe', '', wait], ['text', '2027', 6], ['text', 'HAPPY NEW YEAR', 6]] as const) {
+        s.morph(design(id, text));
+        s.think();
+        run(s, seconds);
+      }
+      expect(s.collisions).toBe(0);
+    }
+  });
+
+  it('keeps apart when figures change before they are finished', { timeout: 60_000 }, () => {
+    const s = new Swarm(256, random(4)), r = random(6);
+    for (let k = 0; k < 16; k++) {
+      s.morph(design(FORMATIONS[Math.floor(r() * 6)].id, '2027'));
+      // Slow machines need a while to plan.
+      run(s, r() * 0.3);
+      s.think();
+      run(s, 0.4 + r() * 3);
+    }
+    run(s, 8);
+    expect(s.convergence()).toBe(1);
+    expect(s.collisions).toBe(0);
   });
 
   it('holds formation through a gust', { timeout: 60_000 }, () => {

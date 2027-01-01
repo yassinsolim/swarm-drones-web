@@ -94,7 +94,6 @@ describe('race drone', () => {
       if (e?.kind === 'clip') { pilot.clip(); clips.push(e.gate); }
       swarm.step();
     }
-    console.log('lap', race.best?.time, 'next', race.next, 'hits', swarm.pilotHits, 'clips', clips, 'swarm hits', swarm.collisions, 'sep', swarm.separation);
     expect(race.laps).toBe(2);
     expect(race.best!.time).toBeLessThan(50);
     expect(swarm.pilotHits).toBeLessThan(3);
